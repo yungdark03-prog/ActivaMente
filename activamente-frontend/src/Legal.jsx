@@ -15,7 +15,7 @@ export default function Legal() {
   const tieneSesion = Boolean(localStorage.getItem('token'));
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] py-10 px-4 sm:px-6 font-sans text-gray-800">
+    <main id="contenido-principal" tabIndex={-1} className="min-h-screen bg-[#F8FAFC] py-10 px-4 sm:px-6 font-sans text-gray-800 focus:outline-none">
       <div className="max-w-4xl mx-auto">
         {/* Encabezado */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
@@ -46,9 +46,13 @@ export default function Legal() {
         </div>
 
         {/* Selector de pestañas */}
-        <div className="flex gap-2 mb-6 bg-white p-1.5 rounded-2xl border border-gray-200 w-fit shadow-sm">
+        <div role="tablist" aria-label="Documentos legales" className="flex gap-2 mb-6 bg-white p-1.5 rounded-2xl border border-gray-200 w-fit shadow-sm">
           <button
+            id="tab-privacidad"
             type="button"
+            role="tab"
+            aria-selected={pestana === 'privacidad'}
+            aria-controls="panel-legal"
             onClick={() => setPestana('privacidad')}
             className={`px-5 py-2.5 rounded-xl text-sm font-bold transition-all cursor-pointer ${
               pestana === 'privacidad'
@@ -59,7 +63,11 @@ export default function Legal() {
             🔒 Aviso de Privacidad
           </button>
           <button
+            id="tab-terminos"
             type="button"
+            role="tab"
+            aria-selected={pestana === 'terminos'}
+            aria-controls="panel-legal"
             onClick={() => setPestana('terminos')}
             className={`px-5 py-2.5 rounded-xl text-sm font-bold transition-all cursor-pointer ${
               pestana === 'terminos'
@@ -72,7 +80,12 @@ export default function Legal() {
         </div>
 
         {/* Contenido */}
-        <div className="bg-white rounded-3xl shadow-sm border border-gray-100 p-8 sm:p-10 space-y-6 text-sm leading-relaxed text-gray-600">
+        <div
+          id="panel-legal"
+          role="tabpanel"
+          aria-labelledby={pestana === 'privacidad' ? 'tab-privacidad' : 'tab-terminos'}
+          className="bg-white rounded-3xl shadow-sm border border-gray-100 p-8 sm:p-10 space-y-6 text-sm leading-relaxed text-gray-600"
+        >
           {pestana === 'privacidad' ? (
             <>
               <div className="border-b border-gray-100 pb-4">
@@ -198,6 +211,6 @@ export default function Legal() {
           )}
         </div>
       </div>
-    </div>
+    </main>
   );
 }

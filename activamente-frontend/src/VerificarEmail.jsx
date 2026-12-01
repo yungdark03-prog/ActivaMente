@@ -38,8 +38,8 @@ export default function VerificarEmail() {
   const tieneSesion = Boolean(localStorage.getItem('token'));
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#F8FAFC] p-6 font-sans">
-      <div className="max-w-lg w-full bg-white rounded-3xl shadow-xl border border-gray-100 p-10 text-center">
+    <main id="contenido-principal" tabIndex={-1} className="min-h-screen flex items-center justify-center bg-[#F8FAFC] p-6 font-sans focus:outline-none">
+      <div role="status" aria-live="polite" className="max-w-lg w-full bg-white rounded-3xl shadow-xl border border-gray-100 p-10 text-center">
         {estado === 'cargando' && (
           <div className="flex flex-col items-center gap-4">
             <div className="w-16 h-16 rounded-full bg-blue-50 text-[#0284C7] flex items-center justify-center text-3xl animate-pulse">
@@ -117,7 +117,7 @@ export default function VerificarEmail() {
           </div>
         )}
       </div>
-    </div>
+    </main>
   );
 }
 

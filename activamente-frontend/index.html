@@ -23,6 +23,26 @@
         if (localStorage.getItem('temaOscuro') === 'true') {
           document.documentElement.classList.add('tema-oscuro');
         }
+        var rawA11y = localStorage.getItem('activamente_accesibilidad_v1');
+        if (rawA11y) {
+          var a11y = JSON.parse(rawA11y);
+          var html = document.documentElement;
+          if (a11y.escalaTexto && Number(a11y.escalaTexto) !== 100) {
+            html.style.fontSize = Number(a11y.escalaTexto) + '%';
+          }
+          if (a11y.altoContraste) html.classList.add('a11y-alto-contraste');
+          if (a11y.fuenteDislexia) html.classList.add('a11y-fuente-dislexia');
+          if (a11y.espaciadoTexto) html.classList.add('a11y-espaciado-texto');
+          if (a11y.reducirMovimiento) html.classList.add('a11y-reducir-movimiento');
+          if (a11y.resaltarEnlaces) html.classList.add('a11y-resaltar-enlaces');
+          if (a11y.focoMejorado) html.classList.add('a11y-foco-mejorado');
+          if (a11y.cursorGrande) html.classList.add('a11y-cursor-grande');
+          if (a11y.filtroDaltonismo && a11y.filtroDaltonismo !== 'ninguno') {
+            html.classList.add('a11y-daltonismo-' + a11y.filtroDaltonismo);
+          }
+        } else if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          document.documentElement.classList.add('a11y-reducir-movimiento');
+        }
       } catch (e) {}
     </script>
   </head>

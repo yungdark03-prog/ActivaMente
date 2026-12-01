@@ -1,6 +1,12 @@
 import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from './api';
+import {
+  leerEnVozAlta,
+  detenerLecturaVoz,
+  soportaVoz,
+  abrirPanelAccesibilidad
+} from './accesibilidad';
 
 // Base de conocimiento interactiva de ActivaMente
 const RESPUESTAS_BASE = [
@@ -84,6 +90,12 @@ const RESPUESTAS_BASE = [
     respuesta: '📥 **Descarga de Historial:**\n\nEn la sección de **Ajustes**, dentro de la tarjeta *Mis Datos y Reportes*, puedes descargar un archivo `.CSV` compatible con Excel con todas tus pausas, fechas, tiempos y calificaciones registradas.',
     accion: { texto: 'Descargar historial en Ajustes 📥', ruta: '/app/ajustes' },
     sugerencias: ['🔥 ¿Cómo funciona la racha diaria?', '⚙️ Ir a Ajustes']
+  },
+  {
+    claves: ['accesibilidad', 'daltonismo', 'dislexia', 'alto contraste', 'texto grande', 'letra grande', 'voz', 'lector', 'teclado', 'reducir movimiento'],
+    respuesta: '♿ **Centro de Accesibilidad de ActivaMente:**\n\nPuedes personalizar toda la plataforma en cualquier momento presionando **Alt + A** o haciendo clic en el botón de Accesibilidad:\n• **Perfiles rápidos:** Baja visión, Dislexia, TDAH/Enfoque, Teclado/Motor y Guía por voz.\n• **Visión:** Tamaño de texto hasta 138%, alto contraste WCAG AAA y filtros para daltonismo.\n• **Lectura y voz:** Fuente legible, guía horizontal y narración en voz alta de ejercicios.',
+    accion: { texto: 'Abrir Centro de Accesibilidad ♿', abrirAccesibilidad: true },
+    sugerencias: ['🌙 Modo oscuro', '🎯 ¿Cómo generar una rutina?']
   }
 ];
 
@@ -105,7 +117,10 @@ export default function Chatbot() {
   ]);
   const [inputTexto, setInputTexto] = useState('');
   const [escribiendo, setEscribiendo] = useState(false);
+  const [mensajeLeyendoId, setMensajeLeyendoId] = useState(null);
   const mensajesFinRef = useRef(null);
+  const botonTriggerRef = useRef(null);
+  const inputRef = useRef(null);
 
   const scrollToBottom = () => {
     mensajesFinRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -116,6 +131,21 @@ export default function Chatbot() {
       scrollToBottom();
     }
   }, [mensajes, abierto, escribiendo]);
+
+  useEffect(() => {
+    if (!abierto) return;
+    setTimeout(() => inputRef.current?.focus(), 30);
+
+    const handleEsc = (e) => {
+      if (e.key === 'Escape') {
+        setAbierto(false);
+        detenerLecturaVoz();
+        botonTriggerRef.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', handleEsc);
+    return () => window.removeEventListener('keydown', handleEsc);
+  }, [abierto]);
 
   const normalizar = (txt) => {
     return txt
@@ -232,11 +262,28 @@ export default function Chatbot() {
     }
   };
 
-  const ejecutarAccion = (ruta) => {
-    if (ruta) {
-      navigate(ruta);
+  const ejecutarAccion = (accion) => {
+    if (accion?.abrirAccesibilidad) {
+      setAbierto(false);
+      abrirPanelAccesibilidad(true);
+      return;
+    }
+    if (accion?.ruta) {
+      navigate(accion.ruta);
       setAbierto(false);
     }
+  };
+
+  const alternarLecturaMensaje = (m) => {
+    if (mensajeLeyendoId === m.id) {
+      detenerLecturaVoz();
+      setMensajeLeyendoId(null);
+      return;
+    }
+    setMensajeLeyendoId(m.id);
+    leerEnVozAlta(m.texto, {
+      onEnd: () => setMensajeLeyendoId(null)
+    });
   };
 
   const formatearTexto = (txt) => {
@@ -260,18 +307,23 @@ export default function Chatbot() {
     <div className="fixed bottom-20 right-4 md:bottom-6 md:right-6 z-50 font-sans">
       {/* VENTANA DEL CHAT */}
       {abierto && (
-        <div className="w-[calc(100vw-2rem)] sm:w-[400px] h-[500px] sm:h-[540px] max-h-[75vh] bg-white rounded-3xl shadow-2xl border border-gray-100 flex flex-col overflow-hidden animate-fade-in mb-3">
+        <div
+          id="ventana-chatbot-menti"
+          role="dialog"
+          aria-label="Asistente virtual Menti"
+          className="w-[calc(100vw-2rem)] sm:w-[400px] h-[500px] sm:h-[540px] max-h-[75vh] bg-white rounded-3xl shadow-2xl border border-gray-100 flex flex-col overflow-hidden animate-fade-in mb-3"
+        >
           
           {/* ENCABEZADO */}
           <div className="bg-gradient-to-r from-[#1E1B29] to-[#0284C7] p-4 text-white flex items-center justify-between shadow-sm">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center text-xl shadow-inner border border-white/20">
+              <div aria-hidden="true" className="w-10 h-10 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center text-xl shadow-inner border border-white/20">
                 🤖
               </div>
               <div>
                 <div className="flex items-center gap-1.5">
-                  <h3 className="font-extrabold text-sm tracking-tight leading-none">Menti</h3>
-                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                  <h2 className="font-extrabold text-sm tracking-tight leading-none">Menti</h2>
+                  <span aria-hidden="true" className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
                   <span className="bg-white/20 text-[10px] font-bold px-1.5 py-0.5 rounded-md text-blue-100">IA</span>
                 </div>
                 <p className="text-[11px] text-blue-100 mt-0.5">Asistente ActivaMente (Gemini)</p>
@@ -296,15 +348,21 @@ export default function Chatbot() {
                   ])
                 }
                 title="Reiniciar conversación"
-                className="p-1.5 rounded-xl hover:bg-white/10 text-blue-100 hover:text-white transition-all text-xs"
+                aria-label="Reiniciar conversación con Menti"
+                className="p-1.5 rounded-xl hover:bg-white/10 text-blue-100 hover:text-white transition-all text-xs cursor-pointer"
               >
-                🔄
+                <span aria-hidden="true">🔄</span>
               </button>
               <button
                 type="button"
-                onClick={() => setAbierto(false)}
+                onClick={() => {
+                  setAbierto(false);
+                  detenerLecturaVoz();
+                  botonTriggerRef.current?.focus();
+                }}
                 title="Cerrar chat"
-                className="p-1.5 rounded-xl hover:bg-white/10 text-blue-100 hover:text-white transition-all text-sm font-bold"
+                aria-label="Cerrar ventana del asistente Menti"
+                className="p-1.5 rounded-xl hover:bg-white/10 text-blue-100 hover:text-white transition-all text-sm font-bold cursor-pointer"
               >
                 ✕
               </button>
@@ -312,7 +370,13 @@ export default function Chatbot() {
           </div>
 
           {/* CUERPO DE MENSAJES */}
-          <div className="flex-1 p-4 overflow-y-auto space-y-3.5 bg-[#F8FAFC]/50 text-sm">
+          <div
+            role="log"
+            aria-live="polite"
+            aria-relevant="additions"
+            aria-label="Historial de conversación con Menti"
+            className="flex-1 p-4 overflow-y-auto space-y-3.5 bg-[#F8FAFC]/50 text-sm"
+          >
             {mensajes.map((m) => (
               <div
                 key={m.id}
@@ -329,11 +393,23 @@ export default function Chatbot() {
                 >
                   {formatearTexto(m.texto)}
 
+                  {m.remitente === 'bot' && soportaVoz() && (
+                    <button
+                      type="button"
+                      onClick={() => alternarLecturaMensaje(m)}
+                      aria-label={mensajeLeyendoId === m.id ? 'Detener lectura de respuesta' : 'Escuchar respuesta en voz alta'}
+                      className="mt-2 inline-flex items-center gap-1 text-[11px] font-bold text-[#0284C7] hover:underline cursor-pointer"
+                    >
+                      <span aria-hidden="true">{mensajeLeyendoId === m.id ? '⏹️' : '🔊'}</span>
+                      {mensajeLeyendoId === m.id ? 'Detener audio' : 'Escuchar'}
+                    </button>
+                  )}
+
                   {/* Botón de acción directa si la respuesta lo incluye */}
                   {m.accion && (
                     <button
                       type="button"
-                      onClick={() => ejecutarAccion(m.accion.ruta)}
+                      onClick={() => ejecutarAccion(m.accion)}
                       className="mt-3 w-full bg-[#0F172A] hover:bg-[#1E293B] text-white font-bold py-2 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 transition-all shadow-sm cursor-pointer"
                     >
                       {m.accion.texto}
@@ -360,10 +436,10 @@ export default function Chatbot() {
             ))}
 
             {escribiendo && (
-              <div className="flex items-center gap-1.5 bg-white border border-gray-100 px-3.5 py-2 rounded-2xl w-fit shadow-xs">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#0284C7] animate-bounce"></span>
-                <span className="w-1.5 h-1.5 rounded-full bg-[#0284C7] animate-bounce [animation-delay:0.15s]"></span>
-                <span className="w-1.5 h-1.5 rounded-full bg-[#0284C7] animate-bounce [animation-delay:0.3s]"></span>
+              <div role="status" aria-label="Menti está escribiendo una respuesta" className="flex items-center gap-1.5 bg-white border border-gray-100 px-3.5 py-2 rounded-2xl w-fit shadow-xs">
+                <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-[#0284C7] animate-bounce"></span>
+                <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-[#0284C7] animate-bounce [animation-delay:0.15s]"></span>
+                <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-[#0284C7] animate-bounce [animation-delay:0.3s]"></span>
               </div>
             )}
             <div ref={mensajesFinRef} />
@@ -371,7 +447,12 @@ export default function Chatbot() {
 
           {/* BARRA DE ENTRADA */}
           <div className="p-3 bg-white border-t border-gray-100 flex items-center gap-2">
+            <label htmlFor="chatbot-input" className="sr-only">
+              Escribe tu pregunta para el asistente Menti
+            </label>
             <input
+              ref={inputRef}
+              id="chatbot-input"
               type="text"
               value={inputTexto}
               onChange={(e) => setInputTexto(e.target.value)}
@@ -385,8 +466,9 @@ export default function Chatbot() {
               disabled={!inputTexto.trim()}
               className="w-9 h-9 rounded-xl bg-[#0284C7] hover:bg-[#0369a1] disabled:opacity-40 text-white flex items-center justify-center transition-all shadow-sm shrink-0 cursor-pointer"
               title="Enviar mensaje"
+              aria-label="Enviar mensaje"
             >
-              <svg className="w-4 h-4 translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <svg className="w-4 h-4 translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M14 5l7 7m0 0l-7 7m7-7H3" />
               </svg>
             </button>
@@ -396,17 +478,21 @@ export default function Chatbot() {
 
       {/* BOTÓN FLOTANTE TRIGGER */}
       <button
+        ref={botonTriggerRef}
         type="button"
         onClick={() => setAbierto(!abierto)}
+        aria-expanded={abierto}
+        aria-controls="ventana-chatbot-menti"
+        aria-label={abierto ? 'Cerrar asistente virtual Menti' : 'Abrir asistente virtual Menti'}
         className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-[#1E1B29] to-[#0284C7] hover:scale-105 active:scale-95 text-white flex items-center justify-center shadow-xl transition-all border-2 border-white cursor-pointer relative group"
-        title="Abrir asistente Menti"
+        title={abierto ? 'Cerrar asistente Menti' : 'Abrir asistente Menti'}
       >
-        <span className="text-2xl transition-transform group-hover:rotate-12">
+        <span aria-hidden="true" className="text-2xl transition-transform group-hover:rotate-12">
           {abierto ? '✕' : '🤖'}
         </span>
 
         {!abierto && (
-          <span className="absolute -top-1 -right-1 flex h-3.5 w-3.5">
+          <span aria-hidden="true" className="absolute -top-1 -right-1 flex h-3.5 w-3.5">
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
             <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-emerald-500 border-2 border-white"></span>
           </span>

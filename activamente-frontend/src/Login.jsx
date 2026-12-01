@@ -7,6 +7,7 @@ export default function Login() {
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [mostrarPassword, setMostrarPassword] = useState(false);
   const [mensaje, setMensaje] = useState('');
 
   // Estados para "¿Olvidaste tu contraseña?"
@@ -61,7 +62,7 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#F8FAFC] p-3 sm:p-6 font-sans">
+    <main id="contenido-principal" tabIndex={-1} className="min-h-screen flex items-center justify-center bg-[#F8FAFC] p-3 sm:p-6 font-sans focus:outline-none">
       <div className="max-w-4xl w-full bg-white rounded-3xl md:rounded-[2rem] shadow-xl overflow-hidden flex flex-col md:flex-row border border-gray-100">
         
         {/* PANEL DE MARCA (Compacto en móvil, Izquierda en escritorio) */}
@@ -70,7 +71,7 @@ export default function Login() {
             <div className="w-11 h-11 md:w-16 md:h-16 flex items-center justify-center md:mb-6 shrink-0">
               <img
                 src="/Logo login.svg"
-                alt="ActivaMente Logo"
+                alt="Logotipo de ActivaMente"
                 className="w-full h-full object-contain"
               />
             </div>
@@ -84,8 +85,8 @@ export default function Login() {
             </div>
           </div>
           {/* Decoración de fondo abstracta */}
-          <div className="absolute -bottom-24 -right-24 w-80 h-80 bg-white opacity-5 rounded-full blur-3xl"></div>
-          <div className="absolute -top-24 -left-24 w-64 h-64 bg-[#0369a1] opacity-40 rounded-full blur-3xl"></div>
+          <div aria-hidden="true" className="absolute -bottom-24 -right-24 w-80 h-80 bg-white opacity-5 rounded-full blur-3xl"></div>
+          <div aria-hidden="true" className="absolute -top-24 -left-24 w-64 h-64 bg-[#0369a1] opacity-40 rounded-full blur-3xl"></div>
         </div>
 
         {/* PANEL DE FORMULARIO (Derecha) */}
@@ -97,12 +98,14 @@ export default function Login() {
               
               <form onSubmit={handleLogin} className="flex flex-col gap-4 md:gap-5">
                 <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-1.5">Correo Electrónico</label>
+                  <label htmlFor="login-email" className="block text-sm font-semibold text-gray-700 mb-1.5">Correo Electrónico</label>
                   <input 
+                    id="login-email"
                     type="email" 
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="tu@correo.com"
+                    autoComplete="email"
                     required
                     className="w-full border border-gray-200 rounded-xl p-3.5 bg-gray-50 focus:bg-white focus:ring-2 focus:ring-[#0284C7] outline-none transition-all text-base md:text-sm"
                   />
@@ -110,7 +113,7 @@ export default function Login() {
 
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <label className="block text-sm font-semibold text-gray-700">Contraseña</label>
+                    <label htmlFor="login-password" className="block text-sm font-semibold text-gray-700">Contraseña</label>
                     <button
                       type="button"
                       onClick={() => {
@@ -123,18 +126,31 @@ export default function Login() {
                       ¿Olvidaste tu contraseña?
                     </button>
                   </div>
-                  <input 
-                    type="password" 
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="••••••••"
-                    required
-                    className="w-full border border-gray-200 rounded-xl p-3.5 bg-gray-50 focus:bg-white focus:ring-2 focus:ring-[#0284C7] outline-none transition-all text-base md:text-sm"
-                  />
+                  <div className="relative">
+                    <input 
+                      id="login-password"
+                      type={mostrarPassword ? 'text' : 'password'}
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="••••••••"
+                      autoComplete="current-password"
+                      required
+                      className="w-full border border-gray-200 rounded-xl p-3.5 pr-20 bg-gray-50 focus:bg-white focus:ring-2 focus:ring-[#0284C7] outline-none transition-all text-base md:text-sm"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setMostrarPassword((prev) => !prev)}
+                      aria-pressed={mostrarPassword}
+                      aria-label={mostrarPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-[#0284C7] hover:underline px-2 py-1 rounded-lg cursor-pointer"
+                    >
+                      {mostrarPassword ? 'Ocultar' : 'Mostrar'}
+                    </button>
+                  </div>
                 </div>
 
                 {mensaje && (
-                  <p className="text-red-500 text-sm bg-red-50 p-3 rounded-xl border border-red-100">
+                  <p role="alert" className="text-red-500 text-sm bg-red-50 p-3 rounded-xl border border-red-100">
                     {mensaje}
                   </p>
                 )}
@@ -158,7 +174,7 @@ export default function Login() {
                 <Link to="/privacidad" className="hover:text-[#0284C7] hover:underline">
                   Aviso de Privacidad
                 </Link>
-                <span>•</span>
+                <span aria-hidden="true">•</span>
                 <Link to="/terminos" className="hover:text-[#0284C7] hover:underline">
                   Términos y Deslinde Médico
                 </Link>
@@ -166,7 +182,7 @@ export default function Login() {
             </>
           ) : (
             <div className="animate-fade-in">
-              <div className="w-12 h-12 rounded-2xl bg-blue-50 text-[#0284C7] flex items-center justify-center text-2xl mb-4">
+              <div aria-hidden="true" className="w-12 h-12 rounded-2xl bg-blue-50 text-[#0284C7] flex items-center justify-center text-2xl mb-4">
                 🔐
               </div>
               <h2 className="text-2xl font-bold text-[#0F172A] mb-2">Recuperar Contraseña</h2>
@@ -176,14 +192,16 @@ export default function Login() {
 
               <form onSubmit={handleSolicitarRecuperacion} className="flex flex-col gap-4">
                 <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+                  <label htmlFor="recuperar-email" className="block text-sm font-semibold text-gray-700 mb-1.5">
                     Tu Correo Electrónico
                   </label>
                   <input
+                    id="recuperar-email"
                     type="email"
                     value={emailRecuperacion}
                     onChange={(e) => setEmailRecuperacion(e.target.value)}
                     placeholder="tu.correo@gmail.com"
+                    autoComplete="email"
                     required
                     className="w-full border border-gray-200 rounded-xl p-3.5 bg-gray-50 focus:bg-white focus:ring-2 focus:ring-[#0284C7] outline-none transition-all text-base md:text-sm"
                   />
@@ -191,6 +209,7 @@ export default function Login() {
 
                 {estadoRecuperacion.texto && (
                   <div
+                    role={estadoRecuperacion.tipo === 'error' ? 'alert' : 'status'}
                     className={`p-3.5 rounded-xl text-xs font-semibold border ${
                       estadoRecuperacion.tipo === 'exito'
                         ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
@@ -223,6 +242,6 @@ export default function Login() {
         </div>
 
       </div>
-    </div>
+    </main>
   );
 }

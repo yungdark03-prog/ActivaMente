@@ -53,11 +53,11 @@ export default function RestablecerPassword() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#F8FAFC] p-6 font-sans">
+    <main id="contenido-principal" tabIndex={-1} className="min-h-screen flex items-center justify-center bg-[#F8FAFC] p-6 font-sans focus:outline-none">
       <div className="max-w-md w-full bg-white rounded-[2rem] shadow-xl border border-gray-100 p-10">
         {completado ? (
-          <div className="flex flex-col items-center text-center gap-4">
-            <div className="w-16 h-16 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center text-3xl border border-emerald-200">
+          <div role="status" className="flex flex-col items-center text-center gap-4">
+            <div aria-hidden="true" className="w-16 h-16 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center text-3xl border border-emerald-200">
               ✅
             </div>
             <h1 className="text-2xl font-extrabold text-[#0F172A]">¡Contraseña Actualizada!</h1>
@@ -71,7 +71,7 @@ export default function RestablecerPassword() {
           </div>
         ) : (
           <div>
-            <div className="w-12 h-12 rounded-2xl bg-blue-50 text-[#0284C7] flex items-center justify-center text-2xl mb-4">
+            <div aria-hidden="true" className="w-12 h-12 rounded-2xl bg-blue-50 text-[#0284C7] flex items-center justify-center text-2xl mb-4">
               🔑
             </div>
             <h1 className="text-2xl font-bold text-[#0F172A] mb-2">Crear Nueva Contraseña</h1>
@@ -81,13 +81,15 @@ export default function RestablecerPassword() {
 
             <form onSubmit={handleSubmit} className="flex flex-col gap-4">
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+                <label htmlFor="reset-pass-nueva" className="block text-sm font-semibold text-gray-700 mb-1.5">
                   Nueva Contraseña
                 </label>
                 <input
+                  id="reset-pass-nueva"
                   type="password"
                   value={nuevaPassword}
                   onChange={(e) => setNuevaPassword(e.target.value)}
+                  autoComplete="new-password"
                   placeholder="Mínimo 6 caracteres"
                   required
                   className="w-full border border-gray-200 rounded-xl p-3.5 bg-gray-50 focus:bg-white focus:ring-2 focus:ring-[#0284C7] outline-none transition-all text-sm"
@@ -95,13 +97,15 @@ export default function RestablecerPassword() {
               </div>
 
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+                <label htmlFor="reset-pass-confirmar" className="block text-sm font-semibold text-gray-700 mb-1.5">
                   Confirmar Nueva Contraseña
                 </label>
                 <input
+                  id="reset-pass-confirmar"
                   type="password"
                   value={confirmarPassword}
                   onChange={(e) => setConfirmarPassword(e.target.value)}
+                  autoComplete="new-password"
                   placeholder="Repite tu contraseña"
                   required
                   className="w-full border border-gray-200 rounded-xl p-3.5 bg-gray-50 focus:bg-white focus:ring-2 focus:ring-[#0284C7] outline-none transition-all text-sm"
@@ -109,7 +113,7 @@ export default function RestablecerPassword() {
               </div>
 
               {estado.texto && (
-                <p className="text-red-600 text-xs font-semibold bg-red-50 p-3 rounded-xl border border-red-100">
+                <p role="alert" className="text-red-600 text-xs font-semibold bg-red-50 p-3 rounded-xl border border-red-100">
                   ❌ {estado.texto}
                 </p>
               )}
@@ -131,7 +135,7 @@ export default function RestablecerPassword() {
           </div>
         )}
       </div>
-    </div>
+    </main>
   );
 }
 

@@ -1,9 +1,17 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import api from './api';
 import { obtenerGuiaEjercicio, IlustracionEjercicio } from './guiaEjercicios';
+import {
+  useAccesibilidad,
+  anunciarLectores,
+  leerEnVozAlta,
+  detenerLecturaVoz,
+  soportaVoz
+} from './accesibilidad';
 
 export default function Rutina() {
+  const { config: configA11y, leyendoVoz } = useAccesibilidad();
   const [ubicacion, setUbicacion] = useState('oficina');
   const [tiempo, setTiempo] = useState('10');
   const [objetivo, setObjetivo] = useState('concentracion');
@@ -73,6 +81,10 @@ export default function Rutina() {
     } else if (tiempoRestante === 0 && timerActivo) {
       setTimerActivo(false);
       setRutinaFinalizada(true);
+      anunciarLectores('¡Pausa activa completada! Ya puedes evaluar tu sesión.', 'assertive');
+      if (configA11y.narracionAutomatica) {
+        leerEnVozAlta('¡Excelente trabajo! Has completado tu pausa activa.');
+      }
       if (sonidoHabilitado) {
         reproducirSonidoCampana();
       }
@@ -81,7 +93,7 @@ export default function Rutina() {
       }
     }
     return () => clearInterval(intervalo);
-  }, [timerActivo, tiempoRestante, rutina, sonidoHabilitado]);
+  }, [timerActivo, tiempoRestante, rutina, sonidoHabilitado, configA11y.narracionAutomatica]);
 
   // Avance automático de ejercicio según el tiempo transcurrido cuando el temporizador está activo
   useEffect(() => {
@@ -163,6 +175,38 @@ export default function Rutina() {
   const actividadActual = rutina?.actividades?.[actividadActualIndex] || null;
   const guiaActual = actividadActual ? obtenerGuiaEjercicio(actividadActual) : null;
 
+  const narrarEjercicioActual = useCallback(() => {
+    if (!actividadActual || !guiaActual) return;
+    const pasosTexto = guiaActual.pasos
+      .map((paso, idx) => `Paso ${idx + 1}: ${paso}`)
+      .join(' ');
+    const guion = `Ejercicio ${actividadActual.orden} de ${rutina?.actividades?.length || 1}: ${actividadActual.titulo}. Postura inicial: ${guiaActual.postura}. Respiración: ${guiaActual.respiracion}. ${pasosTexto}`;
+    leerEnVozAlta(guion);
+  }, [actividadActual, guiaActual, rutina?.actividades?.length]);
+
+  // Narración automática y anuncio cuando cambia el ejercicio con temporizador activo
+  useEffect(() => {
+    if (!actividadActual || !guiaActual || rutinaFinalizada || evaluada) return;
+    if (timerActivo) {
+      anunciarLectores(`Ejercicio ${actividadActual.orden}: ${actividadActual.titulo}.`);
+      if (configA11y.narracionAutomatica) {
+        narrarEjercicioActual();
+      }
+    }
+  }, [
+    actividadActualIndex,
+    timerActivo,
+    rutinaFinalizada,
+    evaluada,
+    configA11y.narracionAutomatica,
+    actividadActual,
+    guiaActual,
+    narrarEjercicioActual
+  ]);
+
+  // Detener voz al desmontar la vista
+  useEffect(() => () => detenerLecturaVoz(), []);
+
   return (
     <div className="animate-fade-in text-gray-800 font-sans">
       {/* Encabezado */}
@@ -185,10 +229,10 @@ export default function Rutina() {
           
           {/* Ubicación */}
           <div>
-            <label className="block text-sm font-semibold text-gray-600 mb-3">Ubicación</label>
-            <div className="grid grid-cols-2 gap-2">
+            <span id="rutina-lbl-ubicacion" className="block text-sm font-semibold text-gray-600 mb-3">Ubicación</span>
+            <div className="grid grid-cols-2 gap-2" role="group" aria-labelledby="rutina-lbl-ubicacion">
               {['oficina', 'casa', 'aula', 'area_trabajo'].map((loc) => (
-                <button key={loc} type="button" onClick={() => setUbicacion(loc)} disabled={timerActivo}
+                <button key={loc} type="button" aria-pressed={ubicacion === loc} onClick={() => setUbicacion(loc)} disabled={timerActivo}
                   className={`py-2 px-3 rounded-xl border text-sm font-medium transition-all ${ubicacion === loc ? 'border-[#0284C7] bg-[#F0F9FF] text-[#0369a1] font-semibold' : 'border-gray-200 text-gray-600 hover:bg-gray-50'} disabled:opacity-50 capitalize`}>
                   {loc.replace('_', ' ')}
                 </button>
@@ -198,12 +242,12 @@ export default function Rutina() {
 
           {/* Tiempo */}
           <div>
-            <label className="block text-sm font-semibold text-gray-600 mb-3">Tiempo estimado</label>
-            <div className="grid grid-cols-3 gap-2">
+            <span id="rutina-lbl-tiempo" className="block text-sm font-semibold text-gray-600 mb-3">Tiempo estimado</span>
+            <div className="grid grid-cols-3 gap-2" role="group" aria-labelledby="rutina-lbl-tiempo">
               {['5', '10', '12'].map((t) => (
-                <button key={t} type="button" onClick={() => setTiempo(t)} disabled={timerActivo}
+                <button key={t} type="button" aria-pressed={tiempo === t} onClick={() => setTiempo(t)} disabled={timerActivo}
                   className={`py-2 px-1 rounded-xl border text-sm font-medium transition-all ${tiempo === t ? 'border-[#0284C7] bg-[#F0F9FF] text-[#0369a1] font-semibold' : 'border-gray-200 text-gray-600 hover:bg-gray-50'} disabled:opacity-50`}>
-                  ⏱️ {t} min
+                  <span aria-hidden="true">⏱️ </span>{t} min
                 </button>
               ))}
             </div>
@@ -211,14 +255,14 @@ export default function Rutina() {
 
           {/* Objetivo */}
           <div>
-            <label className="block text-sm font-semibold text-gray-600 mb-3">Objetivo principal</label>
-            <div className="flex flex-col gap-2">
+            <span id="rutina-lbl-objetivo" className="block text-sm font-semibold text-gray-600 mb-3">Objetivo principal</span>
+            <div className="flex flex-col gap-2" role="group" aria-labelledby="rutina-lbl-objetivo">
               {[
                 { id: 'concentracion', label: '🎯 Concentración' },
                 { id: 'activacion_fisica', label: '💪 Activación Física' },
                 { id: 'mente_cuerpo', label: '🧠 Mente y Cuerpo' }
               ].map((obj) => (
-                <button key={obj.id} type="button" onClick={() => setObjetivo(obj.id)} disabled={timerActivo}
+                <button key={obj.id} type="button" aria-pressed={objetivo === obj.id} onClick={() => setObjetivo(obj.id)} disabled={timerActivo}
                   className={`py-3 px-4 rounded-xl border text-left text-sm font-medium transition-all ${objetivo === obj.id ? 'border-[#0284C7] bg-[#F0F9FF] text-[#0369a1] font-semibold' : 'border-gray-200 text-gray-600 hover:bg-gray-50'} disabled:opacity-50`}>
                   {obj.label}
                 </button>
@@ -227,11 +271,11 @@ export default function Rutina() {
           </div>
 
           {/* Generar */}
-          <button onClick={generarRutina} disabled={timerActivo}
+          <button type="button" onClick={generarRutina} disabled={timerActivo}
             className="w-full bg-[#0284C7] hover:bg-[#0369a1] text-white font-bold py-3.5 px-4 rounded-2xl shadow-md transition-all hover:shadow-lg disabled:opacity-40 cursor-pointer">
             Generar Rutina
           </button>
-          {error && <p className="text-red-500 text-sm mt-2 text-center">❌ {error}</p>}
+          {error && <p role="alert" className="text-red-500 text-sm mt-2 text-center">❌ {error}</p>}
         </section>
 
         {/* PANEL CENTRAL: RUTINA DE HOY Y GUÍA INTERACTIVA (Col 5-12) */}
@@ -255,21 +299,27 @@ export default function Rutina() {
                 </div>
                 
                 {!rutinaFinalizada && !evaluada ? (
-                  <div className="flex flex-col gap-3 overflow-y-auto max-h-[580px] pr-1">
+                  <div role="list" aria-label="Ejercicios de la rutina" className="flex flex-col gap-3 overflow-y-auto max-h-[580px] pr-1">
                     {rutina.actividades.map((act, index) => {
                       const guiaItem = obtenerGuiaEjercicio(act);
                       const seleccionado = actividadActualIndex === index;
                       return (
-                        <div
+                        <button
                           key={act.id || index}
-                          onClick={() => setActividadActualIndex(index)}
-                          className={`p-3.5 rounded-2xl border transition-all cursor-pointer flex items-start gap-3 ${
+                          type="button"
+                          aria-current={seleccionado ? 'step' : undefined}
+                          onClick={() => {
+                            setActividadActualIndex(index);
+                            anunciarLectores(`Ejercicio seleccionado: ${act.titulo}.`);
+                          }}
+                          className={`w-full text-left p-3.5 rounded-2xl border transition-all cursor-pointer flex items-start gap-3 ${
                             seleccionado
                               ? 'border-[#0284C7] bg-[#F0F9FF] shadow-sm'
                               : 'border-gray-100 bg-[#F8FAFC] hover:bg-gray-50'
                           }`}
                         >
                           <div
+                            aria-hidden="true"
                             className={`w-11 h-11 rounded-xl flex flex-col items-center justify-center font-bold shrink-0 ${
                               seleccionado ? 'bg-[#0284C7] text-white' : 'bg-blue-100 text-blue-700'
                             }`}
@@ -286,12 +336,12 @@ export default function Rutina() {
                               ⏱️ {act.duracionSegundos ? `${act.duracionSegundos}s (${act.duracionTexto})` : act.duracionTexto} • {guiaItem.pasos.length} pasos
                             </p>
                           </div>
-                        </div>
+                        </button>
                       );
                     })}
                   </div>
                 ) : (
-                  <div className="text-center py-12 text-gray-400 font-medium">
+                  <div role="status" className="text-center py-12 text-gray-400 font-medium">
                     ✅ Sesión completada y guardada en tu progreso.
                   </div>
                 )}
@@ -320,15 +370,38 @@ export default function Rutina() {
                       </div>
                     </div>
 
-                    {/* Título y descripción general */}
-                    <div className="mt-4 mb-3">
-                      <h3 className="text-lg font-extrabold text-[#0F172A]">
-                        {actividadActual.orden}. {actividadActual.titulo}
-                      </h3>
-                      {actividadActual.descripcion && (
-                        <p className="text-xs text-gray-600 mt-1 leading-relaxed">
-                          {actividadActual.descripcion}
-                        </p>
+                    {/* Título, descripción general y botón de lectura por voz */}
+                    <div className="mt-4 mb-3 flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+                      <div>
+                        <h3 className="text-lg font-extrabold text-[#0F172A]">
+                          {actividadActual.orden}. {actividadActual.titulo}
+                        </h3>
+                        {actividadActual.descripcion && (
+                          <p className="text-xs text-gray-600 mt-1 leading-relaxed">
+                            {actividadActual.descripcion}
+                          </p>
+                        )}
+                      </div>
+                      {soportaVoz() && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (leyendoVoz) {
+                              detenerLecturaVoz();
+                            } else {
+                              narrarEjercicioActual();
+                            }
+                          }}
+                          aria-pressed={leyendoVoz}
+                          className={`shrink-0 self-start text-xs font-bold px-3 py-1.5 rounded-xl border transition-all cursor-pointer flex items-center gap-1.5 ${
+                            leyendoVoz
+                              ? 'bg-red-50 text-red-700 border-red-200 hover:bg-red-100'
+                              : 'bg-[#F0F9FF] text-[#0369a1] border-blue-200 hover:bg-blue-100'
+                          }`}
+                        >
+                          <span aria-hidden="true">{leyendoVoz ? '⏹️' : '🔊'}</span>
+                          {leyendoVoz ? 'Detener voz' : 'Escuchar ejercicio'}
+                        </button>
                       )}
                     </div>
 
@@ -414,12 +487,24 @@ export default function Rutina() {
 
                     {/* Botones de acción del temporizador */}
                     <div className="grid grid-cols-2 gap-3 mt-4">
-                      <button onClick={() => setTimerActivo(!timerActivo)}
-                        className={`py-3 px-4 rounded-xl text-xs font-bold text-white transition-all shadow-sm cursor-pointer ${timerActivo ? 'bg-yellow-500 hover:bg-yellow-600' : 'bg-[#0284C7] hover:bg-[#0369a1]'}`}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const proximo = !timerActivo;
+                          setTimerActivo(proximo);
+                          anunciarLectores(
+                            proximo ? 'Temporizador de pausa activa iniciado.' : 'Temporizador en pausa.'
+                          );
+                        }}
+                        className={`py-3 px-4 rounded-xl text-xs font-bold text-white transition-all shadow-sm cursor-pointer ${timerActivo ? 'bg-yellow-500 hover:bg-yellow-600' : 'bg-[#0284C7] hover:bg-[#0369a1]'}`}
+                      >
                         {timerActivo ? '⏸ PAUSAR TEMPORIZADOR' : '▶ INICIAR PAUSA ACTIVA'}
                       </button>
-                      <button onClick={terminarRutinaManualmente}
-                        className="py-3 px-4 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition-all shadow-sm cursor-pointer">
+                      <button
+                        type="button"
+                        onClick={terminarRutinaManualmente}
+                        className="py-3 px-4 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition-all shadow-sm cursor-pointer"
+                      >
                         ✓ COMPLETAR Y EVALUAR
                       </button>
                     </div>
@@ -430,26 +515,51 @@ export default function Rutina() {
                 {rutinaFinalizada && !evaluada && (
                   <div className="flex-1 flex flex-col justify-between py-2">
                     <div className="text-center mb-4">
-                      <span className="text-3xl">🎉</span>
+                      <span aria-hidden="true" className="text-3xl">🎉</span>
                       <h3 className="font-bold text-xl text-[#0F172A] mt-2">¡Completado!</h3>
                       <p className="text-xs text-gray-500">Tu sesión ya se sumó a tu progreso. ¿Qué tal te fue en la pausa?</p>
                     </div>
 
                     <div className="flex flex-col gap-4 bg-[#F8FAFC] p-4 rounded-2xl">
                       <div>
-                        <label className="block text-xs font-semibold text-gray-500 mb-1">Nivel de Esfuerzo (1-5)</label>
-                        <input type="range" min="1" max="5" value={esfuerzo} onChange={(e) => setEsfuerzo(e.target.value)} className="w-full accent-[#0284C7]" />
-                        <div className="text-center font-extrabold text-[#0284C7] text-lg mt-1">{esfuerzo}</div>
+                        <label htmlFor="rango-esfuerzo" className="block text-xs font-semibold text-gray-500 mb-1">
+                          Nivel de Esfuerzo (1 a 5)
+                        </label>
+                        <input
+                          id="rango-esfuerzo"
+                          type="range"
+                          min="1"
+                          max="5"
+                          value={esfuerzo}
+                          aria-valuetext={`${esfuerzo} de 5`}
+                          onChange={(e) => setEsfuerzo(e.target.value)}
+                          className="w-full accent-[#0284C7]"
+                        />
+                        <div className="text-center font-extrabold text-[#0284C7] text-lg mt-1" aria-hidden="true">{esfuerzo}</div>
                       </div>
                       <div>
-                        <label className="block text-xs font-semibold text-gray-500 mb-1">Utilidad (1-5)</label>
-                        <input type="range" min="1" max="5" value={utilidad} onChange={(e) => setUtilidad(e.target.value)} className="w-full accent-[#0284C7]" />
-                        <div className="text-center font-extrabold text-[#0284C7] text-lg mt-1">{utilidad}</div>
+                        <label htmlFor="rango-utilidad" className="block text-xs font-semibold text-gray-500 mb-1">
+                          Utilidad (1 a 5)
+                        </label>
+                        <input
+                          id="rango-utilidad"
+                          type="range"
+                          min="1"
+                          max="5"
+                          value={utilidad}
+                          aria-valuetext={`${utilidad} de 5`}
+                          onChange={(e) => setUtilidad(e.target.value)}
+                          className="w-full accent-[#0284C7]"
+                        />
+                        <div className="text-center font-extrabold text-[#0284C7] text-lg mt-1" aria-hidden="true">{utilidad}</div>
                       </div>
                     </div>
 
-                    <button onClick={enviarEvaluacion}
-                      className="w-full mt-4 bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-2xl shadow-md transition-all text-sm cursor-pointer">
+                    <button
+                      type="button"
+                      onClick={enviarEvaluacion}
+                      className="w-full mt-4 bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-2xl shadow-md transition-all text-sm cursor-pointer"
+                    >
                       Enviar Evaluación
                     </button>
                   </div>

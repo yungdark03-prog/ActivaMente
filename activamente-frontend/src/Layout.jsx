@@ -3,11 +3,14 @@ import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
 import api from './api';
 import Chatbot from './Chatbot';
 import { useTemaOscuro, aplicarTemaDOM } from './tema';
+import { useAccesibilidad, abrirPanelAccesibilidad } from './accesibilidad';
+import { IconoAccesibilidad } from './PanelAccesibilidad';
 
 export default function Layout() {
   const location = useLocation();
   const navigate = useNavigate();
   const { temaOscuro, alternarTema } = useTemaOscuro();
+  const { ajustesActivos } = useAccesibilidad();
   const [avatarUrl, setAvatarUrl] = useState(
     localStorage.getItem('fotoPerfil') || 'https://api.dicebear.com/7.x/notionists/svg?seed=Ramses'
   );
@@ -116,26 +119,45 @@ export default function Layout() {
           <span className="font-extrabold text-base tracking-tight">ActivaMente</span>
         </Link>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => abrirPanelAccesibilidad(true)}
+            className="relative w-8 h-8 rounded-xl bg-[#2E2A3A] hover:bg-[#3B364A] flex items-center justify-center text-sky-300 hover:text-white transition-colors cursor-pointer"
+            title="Opciones de Accesibilidad (Alt + A)"
+            aria-label={`Abrir menú de accesibilidad${ajustesActivos > 0 ? `, ${ajustesActivos} ajustes activos` : ''}`}
+          >
+            <IconoAccesibilidad className="w-4 h-4" />
+            {ajustesActivos > 0 && (
+              <span
+                aria-hidden="true"
+                className="absolute -top-1 -right-1 min-w-[1rem] h-4 px-0.5 rounded-full bg-[#0284C7] text-white text-[9px] font-extrabold flex items-center justify-center ring-2 ring-[#1E1B29]"
+              >
+                {ajustesActivos}
+              </span>
+            )}
+          </button>
           <button
             type="button"
             onClick={alternarTema}
+            aria-pressed={temaOscuro}
             className="w-8 h-8 rounded-xl bg-[#2E2A3A] hover:bg-[#3B364A] flex items-center justify-center text-sm transition-colors cursor-pointer"
             title={temaOscuro ? 'Cambiar a Modo Claro' : 'Cambiar a Modo Oscuro'}
             aria-label={temaOscuro ? 'Cambiar a Modo Claro' : 'Cambiar a Modo Oscuro'}
           >
-            {temaOscuro ? '🌙' : '☀️'}
+            <span aria-hidden="true">{temaOscuro ? '🌙' : '☀️'}</span>
           </button>
-          <Link to="/app/ajustes" className="w-8 h-8 rounded-full border border-white/20 overflow-hidden" title="Mi Perfil">
-            <img src={avatarUrl} alt="Perfil" className="w-full h-full object-cover bg-gray-100" />
+          <Link to="/app/ajustes" className="w-8 h-8 rounded-full border border-white/20 overflow-hidden" title="Mi Perfil" aria-label="Ir a mi perfil y ajustes">
+            <img src={avatarUrl} alt="Foto de perfil" className="w-full h-full object-cover bg-gray-100" />
           </Link>
           <button
+            type="button"
             onClick={cerrarSesion}
             className="p-2 text-gray-300 hover:text-red-400 rounded-lg transition-colors cursor-pointer"
             title="Cerrar Sesión"
             aria-label="Cerrar Sesión"
           >
-            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
             </svg>
           </button>
@@ -143,13 +165,14 @@ export default function Layout() {
       </header>
 
       {/* BARRA LATERAL ESCRITORIO */}
-      <aside className="hidden md:flex w-20 bg-[#1E1B29] text-gray-400 flex-col justify-between items-center py-6 border-r border-[#1E1B29] fixed h-full z-50">
+      <aside aria-label="Barra lateral de navegación" className="hidden md:flex w-20 bg-[#1E1B29] text-gray-400 flex-col justify-between items-center py-6 border-r border-[#1E1B29] fixed h-full z-50">
         {/* PARTE SUPERIOR: Logo y Navegación */}
         <div className="flex flex-col gap-8 items-center w-full">
-          <Link to="/app/inicio" className="w-12 h-12 flex items-center justify-center transition-transform hover:scale-105" title="ActivaMente">
+          <Link to="/app/inicio" className="w-12 h-12 flex items-center justify-center transition-transform hover:scale-105" title="ActivaMente — Inicio" aria-label="ActivaMente, ir al inicio">
             <img
               src="/Logo barra lateral.svg"
-              alt="ActivaMente"
+              alt=""
+              aria-hidden="true"
               className="w-full h-full object-contain"
             />
           </Link>
@@ -162,11 +185,11 @@ export default function Layout() {
                 perfilVerificacion.cargado &&
                 !perfilVerificacion.emailVerificado;
               return (
-                <Link key={item.path} to={item.path} title={item.title} aria-label={item.title}
+                <Link key={item.path} to={item.path} title={item.title} aria-label={item.title} aria-current={activo ? 'page' : undefined}
                   className={`relative p-3 rounded-xl transition-all ${activo ? 'bg-[#2E2A3A] text-white shadow-inner' : 'hover:text-white hover:bg-[#2E2A3A]'}`}>
-                  <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">{item.icon}</svg>
+                  <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">{item.icon}</svg>
                   {mostrarAlertaAjustes && (
-                    <span className="absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-amber-400 ring-2 ring-[#1E1B29]" title="Cuenta pendiente de verificación" />
+                    <span className="absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-amber-400 ring-2 ring-[#1E1B29]" aria-label="Cuenta pendiente de verificación" title="Cuenta pendiente de verificación" />
                   )}
                 </Link>
               );
@@ -174,33 +197,53 @@ export default function Layout() {
           </nav>
         </div>
 
-        {/* PARTE INFERIOR: Modo Oscuro/Claro, Botón de Salir y Foto de Perfil */}
-        <div className="flex flex-col gap-5 items-center w-full">
+        {/* PARTE INFERIOR: Accesibilidad, Modo Oscuro/Claro, Botón de Salir y Foto de Perfil */}
+        <div className="flex flex-col gap-4 items-center w-full">
+          <button
+            type="button"
+            onClick={() => abrirPanelAccesibilidad(true)}
+            className="relative p-3 text-sky-300 hover:text-white bg-[#2E2A3A]/70 hover:bg-[#2E2A3A] rounded-xl transition-all cursor-pointer"
+            title="Opciones de Accesibilidad (Alt + A)"
+            aria-label={`Abrir menú de accesibilidad (Alt + A)${ajustesActivos > 0 ? `, ${ajustesActivos} ajustes activos` : ''}`}
+          >
+            <IconoAccesibilidad className="w-5 h-5" />
+            {ajustesActivos > 0 && (
+              <span
+                aria-hidden="true"
+                className="absolute -top-1 -right-1 min-w-[1.1rem] h-[1.1rem] px-0.5 rounded-full bg-[#0284C7] text-white text-[10px] font-extrabold flex items-center justify-center ring-2 ring-[#1E1B29]"
+              >
+                {ajustesActivos}
+              </span>
+            )}
+          </button>
+
           <button
             type="button"
             onClick={alternarTema}
+            aria-pressed={temaOscuro}
             className="p-3 text-gray-300 hover:text-white bg-[#2E2A3A]/70 hover:bg-[#2E2A3A] rounded-xl transition-all cursor-pointer text-lg leading-none"
             title={temaOscuro ? 'Modo Oscuro activo (clic para Modo Claro)' : 'Modo Claro activo (clic para Modo Oscuro)'}
             aria-label={temaOscuro ? 'Cambiar a Modo Claro' : 'Cambiar a Modo Oscuro'}
           >
-            {temaOscuro ? '🌙' : '☀️'}
+            <span aria-hidden="true">{temaOscuro ? '🌙' : '☀️'}</span>
           </button>
 
           <button
+            type="button"
             onClick={cerrarSesion}
             className="p-3 text-gray-400 hover:text-red-400 hover:bg-[#2E2A3A] rounded-xl transition-all cursor-pointer"
             title="Cerrar Sesión"
             aria-label="Cerrar Sesión"
           >
-            <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
             </svg>
           </button>
 
-          <Link to="/app/ajustes" className="w-10 h-10 rounded-full border-2 border-transparent hover:border-[#0284C7] overflow-hidden transition-all cursor-pointer" title="Mi Perfil">
+          <Link to="/app/ajustes" className="w-10 h-10 rounded-full border-2 border-transparent hover:border-[#0284C7] overflow-hidden transition-all cursor-pointer" title="Mi Perfil" aria-label="Mi Perfil y Ajustes">
             <img
               src={avatarUrl}
-              alt="Perfil"
+              alt="Foto de perfil"
               className="w-full h-full object-cover bg-gray-100"
             />
           </Link>
@@ -220,14 +263,15 @@ export default function Layout() {
             <Link
               key={item.path}
               to={item.path}
+              aria-current={activo ? 'page' : undefined}
               className={`relative flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[10px] font-semibold transition-all ${
                 activo ? 'text-white bg-[#2E2A3A]' : 'text-gray-400 hover:text-white'
               }`}
             >
-              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">{item.icon}</svg>
+              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">{item.icon}</svg>
               <span>{etiquetaCorta}</span>
               {mostrarAlertaAjustes && (
-                <span className="absolute top-1 right-2 w-2 h-2 rounded-full bg-amber-400 ring-2 ring-[#1E1B29]" />
+                <span aria-hidden="true" className="absolute top-1 right-2 w-2 h-2 rounded-full bg-amber-400 ring-2 ring-[#1E1B29]" />
               )}
             </Link>
           );
@@ -235,14 +279,14 @@ export default function Layout() {
       </nav>
 
       {/* ÁREA DE CONTENIDO PRINCIPAL */}
-      <main className="flex-1 ml-0 md:ml-20 p-4 sm:p-6 md:p-8 pb-24 md:pb-8 overflow-y-auto w-full">
+      <main id="contenido-principal" tabIndex={-1} className="flex-1 ml-0 md:ml-20 p-4 sm:p-6 md:p-8 pb-24 md:pb-8 overflow-y-auto w-full focus:outline-none">
         <div className="max-w-7xl mx-auto">
           {perfilVerificacion.cargado &&
             !perfilVerificacion.emailVerificado &&
             !location.pathname.includes('/app/ajustes') && (
-              <div className="mb-6 bg-amber-50 border border-amber-200 rounded-2xl px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm text-amber-900 shadow-sm">
+              <div role="status" className="mb-6 bg-amber-50 border border-amber-200 rounded-2xl px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm text-amber-900 shadow-sm">
                 <div className="flex items-center gap-2.5">
-                  <span>⚠️</span>
+                  <span aria-hidden="true">⚠️</span>
                   <span>
                     Tu correo (<strong>{perfilVerificacion.email}</strong>) aún no está confirmado. Tienes{' '}
                     <strong>{perfilVerificacion.diasRestantes} días</strong> antes de que la cuenta se elimine automáticamente.

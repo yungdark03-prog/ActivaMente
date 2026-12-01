@@ -85,70 +85,73 @@ export default function Inicio() {
       </div>
 
       {/* TARJETAS DE RESUMEN DE PROGRESO */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 flex items-center gap-4">
-          <div className="w-14 h-14 bg-blue-50 text-[#0284C7] rounded-2xl flex items-center justify-center text-2xl font-bold">
-            🔥
+      <section aria-labelledby="resumen-progreso-titulo">
+        <h2 id="resumen-progreso-titulo" className="sr-only">Resumen de tu progreso</h2>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 flex items-center gap-4">
+            <div aria-hidden="true" className="w-14 h-14 bg-blue-50 text-[#0284C7] rounded-2xl flex items-center justify-center text-2xl font-bold">
+              🔥
+            </div>
+            <div>
+              <p className="text-gray-500 text-sm font-semibold">Racha actual</p>
+              <h3 className="text-2xl font-black text-[#0F172A]">
+                {cargando ? '...' : `${progreso.rachaActual} ${progreso.rachaActual === 1 ? 'Día' : 'Días'}`}
+              </h3>
+              <p className="text-xs text-gray-400 mt-0.5">
+                {progreso.sesionesHoy > 0
+                  ? '¡Ya cumpliste tu pausa de hoy!'
+                  : 'Completa una pausa hoy para sumar'}
+              </p>
+            </div>
           </div>
-          <div>
-            <p className="text-gray-500 text-sm font-semibold">Racha actual</p>
-            <h3 className="text-2xl font-black text-[#0F172A]">
-              {cargando ? '...' : `${progreso.rachaActual} ${progreso.rachaActual === 1 ? 'Día' : 'Días'}`}
-            </h3>
-            <p className="text-xs text-gray-400 mt-0.5">
-              {progreso.sesionesHoy > 0
-                ? '¡Ya cumpliste tu pausa de hoy!'
-                : 'Completa una pausa hoy para sumar'}
-            </p>
-          </div>
-        </div>
 
-        <div className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 flex items-center gap-4">
-          <div className="w-14 h-14 bg-green-50 text-green-600 rounded-2xl flex items-center justify-center text-2xl font-bold">
-            ⏱️
+          <div className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 flex items-center gap-4">
+            <div aria-hidden="true" className="w-14 h-14 bg-green-50 text-green-600 rounded-2xl flex items-center justify-center text-2xl font-bold">
+              ⏱️
+            </div>
+            <div>
+              <p className="text-gray-500 text-sm font-semibold">Minutos invertidos</p>
+              <h3 className="text-2xl font-black text-[#0F172A]">
+                {cargando ? '...' : `${progreso.minutosInvertidos} min`}
+              </h3>
+              <p className="text-xs text-emerald-600 font-medium mt-0.5">
+                {progreso.minutosHoy > 0
+                  ? `+${progreso.minutosHoy} min registrados hoy`
+                  : '0 min registrados hoy'}
+              </p>
+            </div>
           </div>
-          <div>
-            <p className="text-gray-500 text-sm font-semibold">Minutos invertidos</p>
-            <h3 className="text-2xl font-black text-[#0F172A]">
-              {cargando ? '...' : `${progreso.minutosInvertidos} min`}
-            </h3>
-            <p className="text-xs text-emerald-600 font-medium mt-0.5">
-              {progreso.minutosHoy > 0
-                ? `+${progreso.minutosHoy} min registrados hoy`
-                : '0 min registrados hoy'}
-            </p>
-          </div>
-        </div>
 
-        <div className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 flex items-center gap-4">
-          <div className="w-14 h-14 bg-purple-50 text-purple-600 rounded-2xl flex items-center justify-center text-2xl font-bold">
-            🧘
-          </div>
-          <div>
-            <p className="text-gray-500 text-sm font-semibold">Sesiones completadas</p>
-            <h3 className="text-2xl font-black text-[#0F172A]">
-              {cargando ? '...' : `${progreso.sesionesCompletadas} ${progreso.sesionesCompletadas === 1 ? 'Sesión' : 'Sesiones'}`}
-            </h3>
-            <p className="text-xs text-purple-600 font-medium mt-0.5">
-              {progreso.promedioUtilidad
-                ? `⭐ Utilidad promedio: ${progreso.promedioUtilidad}/5`
-                : `${progreso.sesionesHoy} completadas hoy`}
-            </p>
+          <div className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 flex items-center gap-4">
+            <div aria-hidden="true" className="w-14 h-14 bg-purple-50 text-purple-600 rounded-2xl flex items-center justify-center text-2xl font-bold">
+              🧘
+            </div>
+            <div>
+              <p className="text-gray-500 text-sm font-semibold">Sesiones completadas</p>
+              <h3 className="text-2xl font-black text-[#0F172A]">
+                {cargando ? '...' : `${progreso.sesionesCompletadas} ${progreso.sesionesCompletadas === 1 ? 'Sesión' : 'Sesiones'}`}
+              </h3>
+              <p className="text-xs text-purple-600 font-medium mt-0.5">
+                {progreso.promedioUtilidad
+                  ? `Utilidad promedio: ${progreso.promedioUtilidad} de 5`
+                  : `${progreso.sesionesHoy} completadas hoy`}
+              </p>
+            </div>
           </div>
         </div>
-      </div>
+      </section>
 
       {/* META DIARIA DE BIENESTAR */}
       {(() => {
         const metaMin = progreso.usuario?.metaDiariaMin || 20;
         const porcentajeMeta = Math.min(100, Math.round(((progreso.minutosHoy || 0) / metaMin) * 100));
         return (
-          <div className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 flex flex-col gap-3">
+          <section aria-labelledby="meta-diaria-titulo" className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 flex flex-col gap-3">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div className="flex items-center gap-3">
-                <span className="text-2xl">🎯</span>
+                <span aria-hidden="true" className="text-2xl">🎯</span>
                 <div>
-                  <h2 className="text-base font-extrabold text-[#0F172A]">
+                  <h2 id="meta-diaria-titulo" className="text-base font-extrabold text-[#0F172A]">
                     Meta Diaria de Bienestar ({metaMin} min)
                   </h2>
                   <p className="text-xs text-gray-500">
@@ -165,13 +168,20 @@ export default function Inicio() {
                 Cambiar meta en Ajustes →
               </Link>
             </div>
-            <div className="w-full h-3 bg-gray-100 rounded-full overflow-hidden">
+            <div
+              role="progressbar"
+              aria-valuenow={porcentajeMeta}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-label={`Progreso de meta diaria: ${porcentajeMeta}% completado, ${progreso.minutosHoy || 0} de ${metaMin} minutos`}
+              className="w-full h-3 bg-gray-100 rounded-full overflow-hidden"
+            >
               <div
                 className="h-full bg-gradient-to-r from-[#0284C7] to-emerald-500 rounded-full transition-all duration-500"
                 style={{ width: `${porcentajeMeta}%` }}
               />
             </div>
-          </div>
+          </section>
         );
       })()}
 

@@ -293,8 +293,12 @@ export default function MapaZonas() {
 
       {/* Buscador de ciudad / zona */}
       <div className="bg-white p-4 rounded-3xl shadow-sm border border-gray-100">
-        <form onSubmit={buscarUbicacionManual} className="flex flex-col sm:flex-row gap-3">
+        <form onSubmit={buscarUbicacionManual} role="search" aria-label="Buscar ubicación en el mapa" className="flex flex-col sm:flex-row gap-3">
+          <label htmlFor="buscar-zona-mapa" className="sr-only">
+            Buscar ciudad, colonia o punto de referencia
+          </label>
           <input
+            id="buscar-zona-mapa"
             type="text"
             value={busqueda}
             onChange={(e) => setBusqueda(e.target.value)}
@@ -310,7 +314,7 @@ export default function MapaZonas() {
         </form>
 
         {resultadosBusqueda.length > 0 && (
-          <div className="mt-3 flex flex-wrap gap-2">
+          <div className="mt-3 flex flex-wrap gap-2" role="region" aria-label="Resultados de búsqueda de ubicación">
             {resultadosBusqueda.map((lug, idx) => (
               <button
                 key={idx}
@@ -330,6 +334,8 @@ export default function MapaZonas() {
 
       {mensaje.texto && (
         <div
+          role={mensaje.tipo === 'error' ? 'alert' : 'status'}
+          aria-live="polite"
           className={`p-4 rounded-2xl text-sm font-semibold border ${
             mensaje.tipo === 'exito'
               ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
@@ -344,7 +350,14 @@ export default function MapaZonas() {
       {/* Contenedor Mapa + Lista */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Mapa interactivo */}
-        <div className="lg:col-span-7 bg-white p-3 rounded-3xl shadow-sm border border-gray-100 flex flex-col gap-3">
+        <div
+          role="region"
+          aria-label="Mapa interactivo de parques y zonas activas"
+          className="lg:col-span-7 bg-white p-3 rounded-3xl shadow-sm border border-gray-100 flex flex-col gap-3"
+        >
+          <p className="sr-only">
+            Mapa interactivo con parques cercanos. También puedes explorar y seleccionar todos los espacios cercanos mediante teclado en la lista de espacios cercanos a continuación.
+          </p>
           <div
             ref={mapContainerRef}
             className="w-full h-[290px] sm:h-[380px] md:h-[440px] rounded-2xl overflow-hidden z-10"
@@ -427,6 +440,7 @@ export default function MapaZonas() {
                     <button
                       key={esp.id}
                       type="button"
+                      aria-pressed={activo}
                       onClick={() => seleccionarEspacioYCalcularRuta(esp)}
                       className={`w-full text-left p-3.5 rounded-2xl border transition-all cursor-pointer ${
                         activo

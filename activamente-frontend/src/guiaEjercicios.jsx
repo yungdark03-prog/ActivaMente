@@ -1,4 +1,16 @@
 import React from 'react';
+import { useAccesibilidad } from './accesibilidad';
+
+const DESCRIPCIONES_ILUSTRACION = {
+  cuello: 'Demostración de movilidad cervical: inclinación suave de la cabeza de un lado a otro manteniendo los hombros relajados.',
+  hombros: 'Demostración de liberación de hombros: elevación y rotación circular suave de ambos hombros.',
+  visual: 'Demostración de descanso visual: movimiento suave de los ojos hacia los lados para relajar la vista.',
+  munecas: 'Demostración de manos y muñecas: flexión y extensión suave de la muñeca con el brazo extendido.',
+  espalda: 'Demostración de espalda y postura: brazos estirados hacia arriba alargando la columna vertebral.',
+  respiracion: 'Demostración de respiración consciente: círculo que se expande al inhalar 4 segundos y se contrae al exhalar 6 segundos.',
+  piernas: 'Demostración de activación de piernas: extensión controlada de una pierna apoyándose en la silla.',
+  mente: 'Demostración de pausa mental y concentración: silueta sentada en calma con ondas suaves de atención.'
+};
 
 /**
  * Catálogo visual e instructivo de ejercicios para ActivaMente.
@@ -223,6 +235,10 @@ export function obtenerGuiaEjercicio(actividad = {}) {
 export function IlustracionEjercicio({ idGuia, multimedia, titulo }) {
   // Si en la BD existe una imagen/gif válida, mostrarla con fallback seguro
   const [errorImagen, setErrorImagen] = React.useState(false);
+  const { config } = useAccesibilidad();
+  const descripcionAccesible =
+    DESCRIPCIONES_ILUSTRACION[idGuia] ||
+    `Ilustración demostrativa del ejercicio: ${titulo || 'pausa activa'}`;
 
   if (multimedia && !errorImagen && (multimedia.startsWith('http') || multimedia.startsWith('/'))) {
     return (
@@ -238,7 +254,11 @@ export function IlustracionEjercicio({ idGuia, multimedia, titulo }) {
   }
 
   return (
-    <div className="ilustracion-ejercicio-box relative w-full h-52 bg-gradient-to-b from-[#F0F9FF] to-[#E0F2FE] rounded-2xl flex flex-col items-center justify-center overflow-hidden border border-blue-100 p-3 select-none">
+    <div
+      role="img"
+      aria-label={descripcionAccesible}
+      className="ilustracion-ejercicio-box relative w-full h-52 bg-gradient-to-b from-[#F0F9FF] to-[#E0F2FE] rounded-2xl flex flex-col items-center justify-center overflow-hidden border border-blue-100 p-3 select-none"
+    >
       {/* Estilos de animación locales para las demostraciones corporales */}
       <style>{`
         @keyframes tiltNeck {
@@ -467,8 +487,13 @@ export function IlustracionEjercicio({ idGuia, multimedia, titulo }) {
         </svg>
       )}
 
-      <span className="text-[11px] font-semibold text-[#0369A1] bg-white/90 px-3 py-0.5 rounded-full shadow-sm border border-blue-100 mt-1">
-        Guía visual animada en tiempo real
+      <span
+        aria-hidden="true"
+        className="text-[11px] font-semibold text-[#0369A1] bg-white/90 px-3 py-0.5 rounded-full shadow-sm border border-blue-100 mt-1"
+      >
+        {config.reducirMovimiento
+          ? 'Guía visual estática (movimiento reducido)'
+          : 'Guía visual animada en tiempo real'}
       </span>
     </div>
   );

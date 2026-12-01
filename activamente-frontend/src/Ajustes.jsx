@@ -2,9 +2,23 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from './api';
 import { obtenerTemaGuardado, aplicarTemaDOM, cambiarTemaGlobal } from './tema';
+import {
+  useAccesibilidad,
+  ESCALAS_TEXTO,
+  FILTROS_DALTONISMO,
+  abrirPanelAccesibilidad,
+  soportaVoz
+} from './accesibilidad';
+import { IconoAccesibilidad } from './PanelAccesibilidad';
 
 export default function Ajustes() {
   const navigate = useNavigate();
+  const {
+    config: configA11y,
+    actualizar: actualizarA11y,
+    restablecer: restablecerA11y,
+    ajustesActivos
+  } = useAccesibilidad();
   const [nombre, setNombre] = useState('');
   const [email, setEmail] = useState('');
   const [emailVerificado, setEmailVerificado] = useState(true);
@@ -412,14 +426,26 @@ export default function Ajustes() {
           </p>
         </div>
 
-        {/* Interruptor rápido de Modo Oscuro / Claro */}
-        <button
-          type="button"
-          onClick={() => handleToggleTemaOscuro(!temaOscuro)}
-          className="flex items-center gap-2.5 bg-white border border-gray-200 px-4 py-2.5 rounded-2xl shadow-sm text-sm font-bold text-[#0F172A] hover:border-[#0284C7] transition-all cursor-pointer self-start sm:self-auto"
-        >
-          <span>{temaOscuro ? '🌙 Modo Oscuro Activo' : '☀️ Modo Claro Activo'}</span>
-        </button>
+        {/* Interruptores rápidos de Accesibilidad y Modo Oscuro / Claro */}
+        <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
+          <button
+            type="button"
+            onClick={() => abrirPanelAccesibilidad(true)}
+            className="flex items-center gap-2 bg-white border border-gray-200 px-4 py-2.5 rounded-2xl shadow-sm text-sm font-bold text-[#0F172A] hover:border-[#0284C7] transition-all cursor-pointer"
+          >
+            <IconoAccesibilidad className="w-4 h-4 text-[#0284C7]" />
+            <span>Accesibilidad{ajustesActivos > 0 ? ` (${ajustesActivos})` : ''}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleToggleTemaOscuro(!temaOscuro)}
+            aria-pressed={temaOscuro}
+            className="flex items-center gap-2.5 bg-white border border-gray-200 px-4 py-2.5 rounded-2xl shadow-sm text-sm font-bold text-[#0F172A] hover:border-[#0284C7] transition-all cursor-pointer"
+          >
+            <span>{temaOscuro ? '🌙 Modo Oscuro Activo' : '☀️ Modo Claro Activo'}</span>
+          </button>
+        </div>
       </div>
 
       {/* SECCIÓN DE ESTADO DE VERIFICACIÓN DE LA CUENTA */}
@@ -507,7 +533,11 @@ export default function Ajustes() {
       )}
 
       {estadoGuardado.texto && (
-        <div className={`mb-6 p-4 rounded-2xl text-sm font-semibold border ${estadoGuardado.tipo === 'exito' ? 'bg-green-50 text-green-700 border-green-200' : 'bg-red-50 text-red-700 border-red-200'}`}>
+        <div
+          role={estadoGuardado.tipo === 'error' ? 'alert' : 'status'}
+          aria-live="polite"
+          className={`mb-6 p-4 rounded-2xl text-sm font-semibold border ${estadoGuardado.tipo === 'exito' ? 'bg-green-50 text-green-700 border-green-200' : 'bg-red-50 text-red-700 border-red-200'}`}
+        >
           {estadoGuardado.tipo === 'exito' ? '✅ ' : '❌ '}{estadoGuardado.texto}
         </div>
       )}
@@ -528,18 +558,20 @@ export default function Ajustes() {
             </label>
 
             <h3 className="text-sm font-semibold text-gray-500 mb-3 w-full text-left">O elige un avatar:</h3>
-            <div className="flex flex-wrap gap-3 justify-center">
+            <div className="flex flex-wrap gap-3 justify-center" role="group" aria-label="Seleccionar avatar predefinido">
               {avataresPredefinidos.map((avatar, idx) => (
                 <button
                   key={idx}
                   type="button"
+                  aria-label={`Elegir avatar predefinido ${idx + 1}`}
+                  aria-pressed={fotoPerfil === avatar}
                   onClick={() => {
                     setFotoPerfil(avatar);
                     setFotoModificada(true);
                   }}
                   className={`w-12 h-12 rounded-full border-2 overflow-hidden transition-all hover:scale-110 ${fotoPerfil === avatar ? 'border-[#0284C7] shadow-md scale-110' : 'border-transparent opacity-70 hover:opacity-100'}`}
                 >
-                  <img src={avatar} alt={`Avatar ${idx}`} className="w-full h-full bg-gray-50" />
+                  <img src={avatar} alt="" aria-hidden="true" className="w-full h-full bg-gray-50" />
                 </button>
               ))}
             </div>
@@ -596,18 +628,21 @@ export default function Ajustes() {
               <h2 className="text-xl font-bold text-[#0F172A] mb-4">1. Información Personal</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-1.5">Nombre Completo</label>
+                  <label htmlFor="ajustes-nombre" className="block text-sm font-semibold text-gray-700 mb-1.5">Nombre Completo</label>
                   <input
+                    id="ajustes-nombre"
                     type="text"
                     value={nombre}
                     onChange={(e) => setNombre(e.target.value)}
+                    autoComplete="name"
                     required
                     className="w-full border border-gray-200 rounded-xl p-3 bg-gray-50 focus:bg-white focus:ring-2 focus:ring-[#0284C7] outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-1.5">Ocupación</label>
+                  <label htmlFor="ajustes-ocupacion" className="block text-sm font-semibold text-gray-700 mb-1.5">Ocupación</label>
                   <select
+                    id="ajustes-ocupacion"
                     value={ocupacion}
                     onChange={(e) => setOcupacion(e.target.value)}
                     className="w-full border border-gray-200 rounded-xl p-3 bg-gray-50 focus:bg-white focus:ring-2 focus:ring-[#0284C7] outline-none"
@@ -632,12 +667,13 @@ export default function Ajustes() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-2.5">Ubicación frecuente</label>
-                  <div className="grid grid-cols-2 gap-2">
+                  <span id="lbl-ubicacion-frecuente" className="block text-sm font-semibold text-gray-700 mb-2.5">Ubicación frecuente</span>
+                  <div className="grid grid-cols-2 gap-2" role="group" aria-labelledby="lbl-ubicacion-frecuente">
                     {['oficina', 'casa', 'aula', 'area_trabajo'].map((loc) => (
                       <button
                         key={loc}
                         type="button"
+                        aria-pressed={ubicacionPorDefecto === loc}
                         onClick={() => setUbicacionPorDefecto(loc)}
                         className={`py-2 px-2 rounded-xl border text-sm font-medium transition-all capitalize cursor-pointer ${ubicacionPorDefecto === loc ? 'border-[#0284C7] bg-[#F0F9FF] text-[#0369a1]' : 'border-gray-200 text-gray-600'}`}
                       >
@@ -648,12 +684,13 @@ export default function Ajustes() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-2.5">Tiempo preferido por pausa</label>
-                  <div className="grid grid-cols-3 gap-2">
+                  <span id="lbl-tiempo-preferido" className="block text-sm font-semibold text-gray-700 mb-2.5">Tiempo preferido por pausa</span>
+                  <div className="grid grid-cols-3 gap-2" role="group" aria-labelledby="lbl-tiempo-preferido">
                     {['5', '10', '12'].map((t) => (
                       <button
                         key={t}
                         type="button"
+                        aria-pressed={tiempoPorDefecto === t}
                         onClick={() => setTiempoPorDefecto(t)}
                         className={`py-2 px-1 rounded-xl border text-sm font-medium transition-all cursor-pointer ${tiempoPorDefecto === t ? 'border-[#0284C7] bg-[#F0F9FF] text-[#0369a1]' : 'border-gray-200 text-gray-600'}`}
                       >
@@ -664,8 +701,8 @@ export default function Ajustes() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-2.5">Objetivo favorito por defecto</label>
-                  <div className="grid grid-cols-1 gap-2">
+                  <span id="lbl-objetivo-favorito" className="block text-sm font-semibold text-gray-700 mb-2.5">Objetivo favorito por defecto</span>
+                  <div className="grid grid-cols-1 gap-2" role="group" aria-labelledby="lbl-objetivo-favorito">
                     {[
                       { id: 'concentracion', label: '🎯 Concentración y Enfoque' },
                       { id: 'activacion_fisica', label: '💪 Activación Física' },
@@ -674,6 +711,7 @@ export default function Ajustes() {
                       <button
                         key={obj.id}
                         type="button"
+                        aria-pressed={objetivoPorDefecto === obj.id}
                         onClick={() => setObjetivoPorDefecto(obj.id)}
                         className={`py-2 px-3 rounded-xl border text-left text-sm font-medium transition-all cursor-pointer ${objetivoPorDefecto === obj.id ? 'border-[#0284C7] bg-[#F0F9FF] text-[#0369a1]' : 'border-gray-200 text-gray-600'}`}
                       >
@@ -684,12 +722,13 @@ export default function Ajustes() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-2.5">🎯 Meta diaria de bienestar</label>
-                  <div className="grid grid-cols-2 gap-2">
+                  <span id="lbl-meta-diaria" className="block text-sm font-semibold text-gray-700 mb-2.5">🎯 Meta diaria de bienestar</span>
+                  <div className="grid grid-cols-2 gap-2" role="group" aria-labelledby="lbl-meta-diaria">
                     {['10', '20', '30', '45'].map((meta) => (
                       <button
                         key={meta}
                         type="button"
+                        aria-pressed={metaDiariaMin === meta}
                         onClick={() => setMetaDiariaMin(meta)}
                         className={`py-2.5 px-2 rounded-xl border text-sm font-medium transition-all cursor-pointer ${metaDiariaMin === meta ? 'border-[#0284C7] bg-[#F0F9FF] text-[#0369a1]' : 'border-gray-200 text-gray-600'}`}
                       >
@@ -712,10 +751,11 @@ export default function Ajustes() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-2">
+                  <label htmlFor="ajustes-recordatorio" className="block text-sm font-semibold text-gray-700 mb-2">
                     🔔 Frecuencia de recordatorio en navegador
                   </label>
                   <select
+                    id="ajustes-recordatorio"
                     value={frecuenciaRecordatorioMin}
                     onChange={(e) => handleSeleccionarRecordatorio(e.target.value)}
                     className="w-full border border-gray-200 rounded-xl p-3 bg-gray-50 focus:bg-white focus:ring-2 focus:ring-[#0284C7] outline-none text-sm"
@@ -789,23 +829,148 @@ export default function Ajustes() {
             </div>
           </form>
 
+          {/* SECCIÓN DEDICADA: ACCESIBILIDAD E INCLUSIÓN */}
+          <section
+            aria-labelledby="titulo-accesibilidad-ajustes"
+            className="bg-white p-8 rounded-3xl shadow-sm border border-gray-100 flex flex-col gap-6"
+          >
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 id="titulo-accesibilidad-ajustes" className="text-xl font-bold text-[#0F172A] flex items-center gap-2">
+                  <IconoAccesibilidad className="w-5 h-5 text-[#0284C7]" />
+                  4. Accesibilidad e Inclusión
+                </h2>
+                <p className="text-sm text-gray-500 mt-1">
+                  Ajusta el tamaño de letra, contraste, filtros de color, lectura en voz alta y navegación por teclado. También puedes abrir el panel rápido con <kbd className="px-1.5 py-0.5 rounded bg-gray-100 border border-gray-200 font-mono text-xs">Alt + A</kbd>.
+                </p>
+              </div>
+              <div className="flex items-center gap-2 self-start sm:self-auto">
+                <button
+                  type="button"
+                  onClick={() => abrirPanelAccesibilidad(true)}
+                  className="bg-[#0284C7] hover:bg-[#0369a1] text-white font-bold text-xs py-2.5 px-4 rounded-xl shadow-sm transition-all cursor-pointer whitespace-nowrap"
+                >
+                  Abrir panel completo
+                </button>
+                {ajustesActivos > 0 && (
+                  <button
+                    type="button"
+                    onClick={restablecerA11y}
+                    className="bg-gray-100 hover:bg-gray-200 text-[#0F172A] font-bold text-xs py-2.5 px-3.5 rounded-xl transition-all cursor-pointer whitespace-nowrap"
+                  >
+                    ↺ Restablecer
+                  </button>
+                )}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div>
+                <span id="ajustes-lbl-escala" className="block text-sm font-semibold text-gray-700 mb-2">
+                  Tamaño de texto global
+                </span>
+                <div className="grid grid-cols-4 gap-2" role="group" aria-labelledby="ajustes-lbl-escala">
+                  {ESCALAS_TEXTO.map((item) => {
+                    const activo = Number(configA11y.escalaTexto) === Number(item.valor);
+                    return (
+                      <button
+                        key={item.valor}
+                        type="button"
+                        aria-pressed={activo}
+                        onClick={() =>
+                          actualizarA11y(
+                            { escalaTexto: item.valor },
+                            `Tamaño de texto ajustado a ${item.etiqueta}.`
+                          )
+                        }
+                        className={`py-2 px-1 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
+                          activo
+                            ? 'border-[#0284C7] bg-[#F0F9FF] text-[#0369a1]'
+                            : 'border-gray-200 text-gray-600 hover:bg-gray-50'
+                        }`}
+                      >
+                        {Math.round(item.valor)}%
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div>
+                <label htmlFor="ajustes-filtro-daltonismo" className="block text-sm font-semibold text-gray-700 mb-2">
+                  Filtro para daltonismo / color
+                </label>
+                <select
+                  id="ajustes-filtro-daltonismo"
+                  value={configA11y.filtroDaltonismo}
+                  onChange={(e) =>
+                    actualizarA11y(
+                      { filtroDaltonismo: e.target.value },
+                      'Filtro visual de color actualizado.'
+                    )
+                  }
+                  className="w-full border border-gray-200 rounded-xl p-2.5 bg-gray-50 focus:bg-white focus:ring-2 focus:ring-[#0284C7] outline-none text-sm"
+                >
+                  {FILTROS_DALTONISMO.map((f) => (
+                    <option key={f.id} value={f.id}>
+                      {f.etiqueta}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {[
+                { key: 'altoContraste', label: '🌗 Alto contraste (WCAG AAA)' },
+                { key: 'fuenteDislexia', label: '🔤 Fuente legible para dislexia' },
+                { key: 'espaciadoTexto', label: '↔️ Espaciado de texto ampliado' },
+                { key: 'reducirMovimiento', label: '⏸️ Reducir animaciones y movimiento' },
+                { key: 'focoMejorado', label: '🎯 Indicador de foco reforzado' },
+                { key: 'resaltarEnlaces', label: '🔗 Resaltar enlaces y botones' },
+                { key: 'guiaLectura', label: '📏 Guía horizontal de lectura' },
+                ...(soportaVoz() ? [{ key: 'narracionAutomatica', label: '🗣️ Narrar ejercicios en voz alta' }] : [])
+              ].map((opcion) => (
+                <label
+                  key={opcion.key}
+                  className="flex items-center justify-between gap-3 p-3.5 rounded-2xl border border-gray-200 bg-gray-50/50 hover:bg-gray-50 cursor-pointer transition-colors"
+                >
+                  <span className="text-sm font-semibold text-gray-700">{opcion.label}</span>
+                  <input
+                    type="checkbox"
+                    checked={Boolean(configA11y[opcion.key])}
+                    onChange={(e) =>
+                      actualizarA11y(
+                        { [opcion.key]: e.target.checked },
+                        `${opcion.label.replace(/^[^\s]+\s/, '')} ${e.target.checked ? 'activado' : 'desactivado'}.`
+                      )
+                    }
+                    className="w-4 h-4 accent-[#0284C7] cursor-pointer shrink-0"
+                  />
+                </label>
+              ))}
+            </div>
+          </section>
+
           {/* FORMULARIO 2: Seguridad (Cambiar Correo y Cambiar Contraseña) */}
           <div className="bg-white p-8 rounded-3xl shadow-sm border border-gray-100 flex flex-col gap-8">
             <div>
-              <h2 className="text-xl font-bold text-[#0F172A] mb-1">4. Seguridad de la Cuenta</h2>
+              <h2 className="text-xl font-bold text-[#0F172A] mb-1">5. Seguridad de la Cuenta</h2>
               <p className="text-sm text-gray-500 mb-5">Actualiza tu correo electrónico real o cambia tu contraseña de acceso.</p>
 
               {/* Cambiar Correo Electrónico */}
               <form onSubmit={handleCambiarEmail} className="mb-8 pb-8 border-b border-gray-100">
-                <label className="block text-sm font-semibold text-gray-700 mb-2">
+                <label htmlFor="ajustes-nuevo-email" className="block text-sm font-semibold text-gray-700 mb-2">
                   Cambiar Correo Electrónico (Se enviará confirmación vía Brevo)
                 </label>
                 <div className="flex flex-col sm:flex-row gap-3">
                   <input
+                    id="ajustes-nuevo-email"
                     type="email"
                     value={nuevoEmailInput}
                     onChange={(e) => setNuevoEmailInput(e.target.value)}
                     placeholder="nuevo.correo@gmail.com"
+                    autoComplete="email"
                     required
                     className="flex-1 border border-gray-200 rounded-xl p-3 bg-gray-50 focus:bg-white focus:ring-2 focus:ring-[#0284C7] outline-none text-sm"
                   />
@@ -818,7 +983,7 @@ export default function Ajustes() {
                   </button>
                 </div>
                 {estadoCambioEmail.texto && (
-                  <p className={`mt-3 text-xs font-semibold p-3 rounded-xl ${estadoCambioEmail.tipo === 'exito' ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-600'}`}>
+                  <p role={estadoCambioEmail.tipo === 'error' ? 'alert' : 'status'} className={`mt-3 text-xs font-semibold p-3 rounded-xl ${estadoCambioEmail.tipo === 'exito' ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-600'}`}>
                     {estadoCambioEmail.tipo === 'exito' ? '✅ ' : '❌ '}{estadoCambioEmail.texto}
                   </p>
                 )}
@@ -829,33 +994,39 @@ export default function Ajustes() {
                 <h3 className="text-base font-bold text-[#0F172A]">Cambiar Contraseña</h3>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div>
-                    <label className="block text-xs font-semibold text-gray-600 mb-1">Contraseña Actual</label>
+                    <label htmlFor="ajustes-pass-actual" className="block text-xs font-semibold text-gray-600 mb-1">Contraseña Actual</label>
                     <input
+                      id="ajustes-pass-actual"
                       type="password"
                       value={passwordActual}
                       onChange={(e) => setPasswordActual(e.target.value)}
+                      autoComplete="current-password"
                       placeholder="••••••••"
                       required
                       className="w-full border border-gray-200 rounded-xl p-3 bg-gray-50 focus:bg-white focus:ring-2 focus:ring-[#0284C7] outline-none text-sm"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-gray-600 mb-1">Nueva Contraseña</label>
+                    <label htmlFor="ajustes-pass-nueva" className="block text-xs font-semibold text-gray-600 mb-1">Nueva Contraseña</label>
                     <input
+                      id="ajustes-pass-nueva"
                       type="password"
                       value={passwordNueva}
                       onChange={(e) => setPasswordNueva(e.target.value)}
+                      autoComplete="new-password"
                       placeholder="Mínimo 6 caracteres"
                       required
                       className="w-full border border-gray-200 rounded-xl p-3 bg-gray-50 focus:bg-white focus:ring-2 focus:ring-[#0284C7] outline-none text-sm"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-gray-600 mb-1">Confirmar Nueva Contraseña</label>
+                    <label htmlFor="ajustes-pass-confirmar" className="block text-xs font-semibold text-gray-600 mb-1">Confirmar Nueva Contraseña</label>
                     <input
+                      id="ajustes-pass-confirmar"
                       type="password"
                       value={passwordConfirmar}
                       onChange={(e) => setPasswordConfirmar(e.target.value)}
+                      autoComplete="new-password"
                       placeholder="Repite la contraseña"
                       required
                       className="w-full border border-gray-200 rounded-xl p-3 bg-gray-50 focus:bg-white focus:ring-2 focus:ring-[#0284C7] outline-none text-sm"
@@ -864,7 +1035,7 @@ export default function Ajustes() {
                 </div>
 
                 {estadoPassword.texto && (
-                  <p className={`text-xs font-semibold p-3 rounded-xl ${estadoPassword.tipo === 'exito' ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-600'}`}>
+                  <p role={estadoPassword.tipo === 'error' ? 'alert' : 'status'} className={`text-xs font-semibold p-3 rounded-xl ${estadoPassword.tipo === 'exito' ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-600'}`}>
                     {estadoPassword.tipo === 'exito' ? '✅ ' : '❌ '}{estadoPassword.texto}
                   </p>
                 )}

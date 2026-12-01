@@ -196,3 +196,277 @@ html.tema-oscuro .bg-orange-50 {
 html.tema-oscuro .leaflet-tile-pane {
   filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%);
 }
+
+/* ==========================================================================
+   BASE DE ACCESIBILIDAD (WCAG 2.1 / 2.2 AA)
+   ========================================================================== */
+
+/* Enlace de salto al contenido principal (visible al navegar con teclado) */
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 1rem;
+  z-index: 9999;
+  background-color: #0F172A;
+  color: #FFFFFF;
+  font-weight: 800;
+  font-size: 0.875rem;
+  padding: 0.75rem 1.25rem;
+  border-radius: 0.75rem;
+  border: 2px solid #38BDF8;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+  transition: top 0.15s ease;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  top: 1rem;
+  outline: 3px solid #FACC15;
+  outline-offset: 2px;
+}
+
+/* Indicador de foco visible por defecto para navegación con teclado */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid #0284C7;
+  outline-offset: 2px;
+}
+
+html.tema-oscuro :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid #38BDF8;
+  outline-offset: 2px;
+}
+
+/* Foco reforzado de máxima visibilidad */
+html.a11y-foco-mejorado :where(a, button, input, select, textarea, summary, [tabindex]):focus,
+html.a11y-foco-mejorado :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 4px solid #D97706 !important;
+  outline-offset: 3px !important;
+  box-shadow: 0 0 0 6px rgba(250, 204, 21, 0.45) !important;
+}
+
+html.tema-oscuro.a11y-foco-mejorado :where(a, button, input, select, textarea, summary, [tabindex]):focus,
+html.tema-oscuro.a11y-foco-mejorado :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 4px solid #FACC15 !important;
+  outline-offset: 3px !important;
+  box-shadow: 0 0 0 6px rgba(250, 204, 21, 0.35) !important;
+}
+
+/* ==========================================================================
+   MODO ALTO CONTRASTE (CLARO Y OSCURO - WCAG AAA)
+   ========================================================================== */
+html.a11y-alto-contraste body,
+html.a11y-alto-contraste .bg-\[\#F8FAFC\],
+html.a11y-alto-contraste .bg-\[\#F8FAFC\]\/50,
+html.a11y-alto-contraste .bg-gray-50,
+html.a11y-alto-contraste .bg-gray-50\/50 {
+  background-color: #FFFFFF !important;
+  color: #000000 !important;
+}
+
+html.a11y-alto-contraste .bg-white,
+html.a11y-alto-contraste .bg-white\/95,
+html.a11y-alto-contraste .bg-white\/90 {
+  background-color: #FFFFFF !important;
+  color: #000000 !important;
+}
+
+html.a11y-alto-contraste .text-\[\#0F172A\],
+html.a11y-alto-contraste .text-gray-900,
+html.a11y-alto-contraste .text-gray-800,
+html.a11y-alto-contraste .text-gray-700,
+html.a11y-alto-contraste .text-gray-600,
+html.a11y-alto-contraste .text-gray-500,
+html.a11y-alto-contraste .text-gray-400 {
+  color: #000000 !important;
+}
+
+html.a11y-alto-contraste .border,
+html.a11y-alto-contraste .border-gray-100,
+html.a11y-alto-contraste .border-gray-200,
+html.a11y-alto-contraste .border-blue-100,
+html.a11y-alto-contraste .border-blue-200 {
+  border-color: #000000 !important;
+  border-width: 2px !important;
+}
+
+html.a11y-alto-contraste a:not(.bg-\[\#0284C7\]):not(.bg-\[\#0F172A\]):not(.text-white),
+html.a11y-alto-contraste .text-\[\#0284C7\],
+html.a11y-alto-contraste .text-\[\#0369a1\],
+html.a11y-alto-contraste .text-\[\#0369A1\] {
+  color: #003E8A !important;
+}
+
+html.a11y-alto-contraste .bg-\[\#0284C7\],
+html.a11y-alto-contraste .bg-blue-600 {
+  background-color: #003E8A !important;
+  color: #FFFFFF !important;
+  border: 2px solid #000000 !important;
+}
+
+html.a11y-alto-contraste input:not([type="checkbox"]):not([type="range"]),
+html.a11y-alto-contraste select,
+html.a11y-alto-contraste textarea {
+  background-color: #FFFFFF !important;
+  color: #000000 !important;
+  border: 2px solid #000000 !important;
+}
+
+/* Alto contraste combinado con Modo Oscuro */
+html.tema-oscuro.a11y-alto-contraste body,
+html.tema-oscuro.a11y-alto-contraste .bg-\[\#F8FAFC\],
+html.tema-oscuro.a11y-alto-contraste .bg-\[\#F8FAFC\]\/50,
+html.tema-oscuro.a11y-alto-contraste .bg-gray-50,
+html.tema-oscuro.a11y-alto-contraste .bg-gray-50\/50,
+html.tema-oscuro.a11y-alto-contraste .bg-white,
+html.tema-oscuro.a11y-alto-contraste .bg-white\/95,
+html.tema-oscuro.a11y-alto-contraste .bg-white\/90 {
+  background-color: #000000 !important;
+  color: #FFFFFF !important;
+}
+
+html.tema-oscuro.a11y-alto-contraste .text-\[\#0F172A\],
+html.tema-oscuro.a11y-alto-contraste .text-gray-900,
+html.tema-oscuro.a11y-alto-contraste .text-gray-800,
+html.tema-oscuro.a11y-alto-contraste .text-gray-700,
+html.tema-oscuro.a11y-alto-contraste .text-gray-600,
+html.tema-oscuro.a11y-alto-contraste .text-gray-500,
+html.tema-oscuro.a11y-alto-contraste .text-gray-400 {
+  color: #FFFFFF !important;
+}
+
+html.tema-oscuro.a11y-alto-contraste .border,
+html.tema-oscuro.a11y-alto-contraste .border-gray-100,
+html.tema-oscuro.a11y-alto-contraste .border-gray-200,
+html.tema-oscuro.a11y-alto-contraste .border-blue-100,
+html.tema-oscuro.a11y-alto-contraste .border-blue-200 {
+  border-color: #FACC15 !important;
+  border-width: 2px !important;
+}
+
+html.tema-oscuro.a11y-alto-contraste a:not(.bg-\[\#0284C7\]):not(.text-white),
+html.tema-oscuro.a11y-alto-contraste .text-\[\#0284C7\],
+html.tema-oscuro.a11y-alto-contraste .text-\[\#0369a1\],
+html.tema-oscuro.a11y-alto-contraste .text-\[\#0369A1\] {
+  color: #FACC15 !important;
+}
+
+html.tema-oscuro.a11y-alto-contraste .bg-\[\#0284C7\] {
+  background-color: #FACC15 !important;
+  color: #000000 !important;
+  border: 2px solid #FFFFFF !important;
+}
+
+html.tema-oscuro.a11y-alto-contraste input:not([type="checkbox"]):not([type="range"]),
+html.tema-oscuro.a11y-alto-contraste select,
+html.tema-oscuro.a11y-alto-contraste textarea {
+  background-color: #000000 !important;
+  color: #FFFFFF !important;
+  border: 2px solid #FACC15 !important;
+}
+
+/* ==========================================================================
+   TIPOGRAFÍA LEGIBLE PARA DISLEXIA Y ESPACIADO AMPLIADO (WCAG 1.4.12)
+   ========================================================================== */
+html.a11y-fuente-dislexia,
+html.a11y-fuente-dislexia body,
+html.a11y-fuente-dislexia button,
+html.a11y-fuente-dislexia input,
+html.a11y-fuente-dislexia select,
+html.a11y-fuente-dislexia textarea {
+  font-family: 'OpenDyslexic', 'Lexend', 'Atkinson Hyperlegible', Verdana, Tahoma, 'Trebuchet MS', sans-serif !important;
+  letter-spacing: 0.04em !important;
+  word-spacing: 0.12em !important;
+}
+
+html.a11y-espaciado-texto body,
+html.a11y-espaciado-texto p,
+html.a11y-espaciado-texto li,
+html.a11y-espaciado-texto span,
+html.a11y-espaciado-texto label,
+html.a11y-espaciado-texto button,
+html.a11y-espaciado-texto a {
+  line-height: 1.75 !important;
+  letter-spacing: 0.06em !important;
+  word-spacing: 0.16em !important;
+}
+
+html.a11y-espaciado-texto p + p {
+  margin-top: 1em !important;
+}
+
+/* ==========================================================================
+   RESALTAR ENLACES Y BOTONES INTERACTIVOS
+   ========================================================================== */
+html.a11y-resaltar-enlaces a {
+  text-decoration: underline !important;
+  text-decoration-thickness: 2px !important;
+  text-underline-offset: 3px !important;
+}
+
+html.a11y-resaltar-enlaces button:not([disabled]) {
+  outline: 2px dashed rgba(2, 132, 199, 0.55);
+  outline-offset: 1px;
+}
+
+html.tema-oscuro.a11y-resaltar-enlaces button:not([disabled]) {
+  outline: 2px dashed rgba(250, 204, 21, 0.65);
+  outline-offset: 1px;
+}
+
+/* ==========================================================================
+   REDUCIR MOVIMIENTO Y ANIMACIONES (WCAG 2.3.3)
+   ========================================================================== */
+html.a11y-reducir-movimiento *,
+html.a11y-reducir-movimiento *::before,
+html.a11y-reducir-movimiento *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ==========================================================================
+   CURSOR GRANDE DE ALTO CONTRASTE
+   ========================================================================== */
+html.a11y-cursor-grande,
+html.a11y-cursor-grande body {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'%3E%3Cpath d='M4 2 L4 30 L11 23 L17 34 L22 31 L16 20 L27 20 Z' fill='%23000000' stroke='%23FFFFFF' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E") 4 2, auto !important;
+}
+
+html.a11y-cursor-grande a,
+html.a11y-cursor-grande button,
+html.a11y-cursor-grande [role="button"],
+html.a11y-cursor-grande label,
+html.a11y-cursor-grande select {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'%3E%3Cpath d='M4 2 L4 30 L11 23 L17 34 L22 31 L16 20 L27 20 Z' fill='%230284C7' stroke='%23FFFFFF' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E") 4 2, pointer !important;
+}
+
+/* ==========================================================================
+   FILTROS PARA DALTONISMO Y ESCALA DE GRISES
+   ========================================================================== */
+html.a11y-daltonismo-protanopia {
+  filter: url('#a11y-filter-protanopia');
+}
+
+html.a11y-daltonismo-deuteranopia {
+  filter: url('#a11y-filter-deuteranopia');
+}
+
+html.a11y-daltonismo-tritanopia {
+  filter: url('#a11y-filter-tritanopia');
+}
+
+html.a11y-daltonismo-escala-grises {
+  filter: grayscale(100%);
+}

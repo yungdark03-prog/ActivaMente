@@ -5,7 +5,7 @@ export default function NotFound() {
   const tieneSesion = Boolean(localStorage.getItem('token'));
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#F8FAFC] p-6 font-sans text-gray-800">
+    <main id="contenido-principal" tabIndex={-1} className="min-h-screen flex items-center justify-center bg-[#F8FAFC] p-6 font-sans text-gray-800 focus:outline-none">
       <div className="max-w-lg w-full bg-white rounded-[2rem] shadow-xl border border-gray-100 p-10 text-center">
         <div className="w-20 h-20 mx-auto rounded-3xl bg-blue-50 text-[#0284C7] flex items-center justify-center text-4xl font-black mb-5 border border-blue-100">
           404
@@ -33,6 +33,6 @@ export default function NotFound() {
           </Link>
         </div>
       </div>
-    </div>
+    </main>
   );
 }
